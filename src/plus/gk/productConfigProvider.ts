@@ -1,6 +1,6 @@
 import type { Lazy } from '@gitlens/utils/lazy.js';
 import { lazy } from '@gitlens/utils/lazy.js';
-import { getLoggableName } from '@gitlens/utils/logger.js';
+import { getLoggableName, Logger } from '@gitlens/utils/logger.js';
 import { maybeStartScopedLogger } from '@gitlens/utils/logger.scoped.js';
 import type { Validator } from '@gitlens/utils/validation.js';
 import { createValidator, Is } from '@gitlens/utils/validation.js';
@@ -99,7 +99,9 @@ export class ProductConfigProvider {
 
 						debugger;
 					}
-				} catch {}
+				} catch (ex) {
+					Logger.warn(ex, 'ProductConfigProvider', 'Failed to load local product.json config');
+				}
 			}
 
 			try {

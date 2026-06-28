@@ -10,6 +10,7 @@ import type { ResourceDescriptor } from '@gitlens/git/models/resourceDescriptor.
 import { debug, trace } from '@gitlens/utils/decorators/log.js';
 import { promisifyDeferred, take } from '@gitlens/utils/event.js';
 import { filterMap, flatten, join } from '@gitlens/utils/iterable.js';
+import { Logger } from '@gitlens/utils/logger.js';
 import { getScopedLogger } from '@gitlens/utils/logger.scoped.js';
 import type {
 	CloudGitSelfManagedHostIntegrationIds,
@@ -788,7 +789,9 @@ export class IntegrationService implements Disposable {
 			let integration;
 			try {
 				integration = await this.get(integrationId);
-			} catch {}
+			} catch (ex) {
+				Logger.warn(ex, 'IntegrationService', `Failed to get integration '${integrationId}'`);
+			}
 			if (integration == null) continue;
 
 			integrations.set(integration, undefined);

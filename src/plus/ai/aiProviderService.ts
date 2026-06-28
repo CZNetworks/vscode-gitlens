@@ -793,7 +793,9 @@ export class AIProviderService implements AIService, Disposable {
 					model = scopedDefault ?? models.find(m => m.default) ?? models[0];
 					if (model != null) return model;
 				}
-			} catch {}
+			} catch (ex) {
+				Logger.warn(ex, 'AIProviderService', 'Failed to get GitKraken AI model');
+			}
 		}
 
 		// Second, use Copilot GPT 4.1 or first model
@@ -804,7 +806,9 @@ export class AIProviderService implements AIService, Disposable {
 					model = models.find(m => m.id === 'copilot:gpt-4.1') ?? models[0];
 					if (model != null) return model;
 				}
-			} catch {}
+			} catch (ex) {
+				Logger.warn(ex, 'AIProviderService', 'Failed to get VS Code Copilot AI model');
+			}
 		}
 
 		return model;
@@ -1745,7 +1749,9 @@ export class AIProviderService implements AIService, Disposable {
 					...(inputTokens != null && { input_tokens: inputTokens }),
 				}),
 			});
-		} catch {}
+		} catch (ex) {
+			Logger.warn(ex, 'AIProviderService', 'Failed to post BYOK usage report');
+		}
 	}
 
 	/**

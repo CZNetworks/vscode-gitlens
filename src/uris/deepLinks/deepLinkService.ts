@@ -279,7 +279,9 @@ export class DeepLinkService implements Disposable {
 						return;
 					}
 				}
-			} catch {}
+			} catch (ex) {
+				Logger.warn(ex, 'DeepLinkService', 'Failed to open repository for deep link');
+			}
 		}
 
 		let remoteDomain: string | undefined;
@@ -1133,7 +1135,13 @@ export class DeepLinkService implements Disposable {
 					if (secondaryRemote && secondaryRemote.name !== remote.name) {
 						try {
 							await repo.git.fetch({ remote: secondaryRemote.name, progress: true });
-						} catch {}
+						} catch (ex) {
+							Logger.warn(
+								ex,
+								'DeepLinkService',
+								`Failed to fetch secondary remote '${secondaryRemote.name}' for deep link`,
+							);
+						}
 					}
 
 					action = DeepLinkServiceAction.TargetFetched;
@@ -1359,7 +1367,13 @@ export class DeepLinkService implements Disposable {
 						revisionUri = this.container.git
 							.getRepositoryService(repoPath ?? repo.uri.fsPath)
 							.getRevisionUri(targetSha, filePath);
-					} catch {}
+					} catch (ex) {
+						Logger.error(
+							ex,
+							'DeepLinkService',
+							`Failed to get revision URI for '${filePath}' at '${targetSha}'`,
+						);
+					}
 					if (revisionUri == null) {
 						action = DeepLinkServiceAction.DeepLinkErrored;
 						message = 'Unable to get revision uri.';

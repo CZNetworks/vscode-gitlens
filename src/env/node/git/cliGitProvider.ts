@@ -1306,7 +1306,9 @@ export class GlCliGitProvider implements GlGitProvider {
 							}
 							return resultUri;
 						}
-					} catch {}
+					} catch (ex) {
+						Logger.warn(ex, 'CliGitProvider', `Failed to resolve Windows mapped drive '${letter}:\\'`);
+					}
 				}
 
 				// Pre-populate the gitDir cache for Windows fallback path

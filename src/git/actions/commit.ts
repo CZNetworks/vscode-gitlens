@@ -13,6 +13,7 @@ import {
 	isUncommittedStaged,
 	shortenRevision,
 } from '@gitlens/git/utils/revision.utils.js';
+import { Logger } from '@gitlens/utils/logger.js';
 import { basename } from '@gitlens/utils/path.js';
 import { getSettledValue } from '@gitlens/utils/promise.js';
 import { fileUri, joinUriPath } from '@gitlens/utils/uri.js';
@@ -1048,7 +1049,9 @@ export async function undoCommit(
 
 	try {
 		await GitCommit.ensureFullDetails(headCommit);
-	} catch {}
+	} catch (ex) {
+		Logger.warn(ex, 'undoCommit', 'Failed to load full commit details for undo');
+	}
 
 	const message = headCommit.message ?? headCommit.summary ?? '';
 	options?.onBeforeReset?.(message);

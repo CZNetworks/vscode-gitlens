@@ -896,7 +896,9 @@ export class SubscriptionService implements Disposable {
 						return true;
 					}
 				}
-			} catch {}
+			} catch (ex) {
+				Logger.warn(ex, 'SubscriptionService', 'Failed to pre-check subscription status before upgrade');
+			}
 		}
 
 		const query = new URLSearchParams();

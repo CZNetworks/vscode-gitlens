@@ -2258,7 +2258,9 @@ export class GitProviderService implements UnifiedDisposable {
 					} else {
 						isDirectory = true;
 					}
-				} catch {}
+				} catch (ex) {
+					scope?.trace(`Failed to stat '${uri.toString(true)}': ${ex}`);
+				}
 			}
 
 			const key = asRepoComparisonKey(uri);

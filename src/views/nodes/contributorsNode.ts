@@ -1,6 +1,7 @@
 import { ThemeColor, ThemeIcon, TreeItem, TreeItemCollapsibleState } from 'vscode';
 import type { GitContributor } from '@gitlens/git/models/contributor.js';
 import { trace } from '@gitlens/utils/decorators/log.js';
+import { Logger } from '@gitlens/utils/logger.js';
 import type { CoreColors } from '../../constants.colors.js';
 import type { GitUri } from '../../git/gitUri.js';
 import type { GlRepository } from '../../git/models/repository.js';
@@ -111,7 +112,9 @@ export class ContributorsNode extends CacheableChildrenViewNode<
 				if (branch?.upstream?.name != null && !branch.upstream.missing) {
 					rev = '@{u}';
 				}
-			} catch {}
+			} catch (ex) {
+				Logger.warn(ex, 'ContributorsNode', 'Failed to get current branch upstream for contributors');
+			}
 		}
 
 		let timeout: number;
