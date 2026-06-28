@@ -3,6 +3,7 @@ import { css, html, LitElement, nothing } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import type { CommitFrequencyData, TreemapData, TreemapMode, TreemapNode } from '../../../../plus/treemap/protocol.js';
+import { computeRelativePath } from '../utils/treemapNode.js';
 import { cspStyleMap } from '../../../shared/components/csp-style-map.directive.js';
 import { elevatedSurface } from '../../../shared/components/styles/lit/elevation.css.js';
 import type { TreemapRect } from '../utils/squarify.js';
@@ -739,23 +740,7 @@ export class GlTreemapChart extends LitElement {
 	}
 
 	private _computeRelativePath(node: TreemapNode): string {
-		const rootPath = this.root?.path;
-		if (rootPath == null || rootPath.length === 0) return node.path.replace(/\\/g, '/');
-
-		let rel = node.path;
-		if (rel === rootPath) {
-			rel = '';
-		} else {
-			const rootEndsSep = rootPath.endsWith('/') || rootPath.endsWith('\\');
-			if (rootEndsSep) {
-				if (rel.startsWith(rootPath)) {
-					rel = rel.slice(rootPath.length);
-				}
-			} else if (rel.startsWith(`${rootPath}/`) || rel.startsWith(`${rootPath}\\`)) {
-				rel = rel.slice(rootPath.length + 1);
-			}
-		}
-		return rel.replace(/\\/g, '/');
+		return computeRelativePath(node.path, this.root?.path);
 	}
 
 	private getCommitCount(node: TreemapNode): number {

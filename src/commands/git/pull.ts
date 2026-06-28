@@ -2,7 +2,6 @@ import { GitBranch } from '@gitlens/git/models/branch.js';
 import type { GitBranchReference } from '@gitlens/git/models/reference.js';
 import { getReferenceLabel, isBranchReference } from '@gitlens/git/utils/reference.utils.js';
 import { isStringArray } from '@gitlens/utils/array.js';
-import { fromNow } from '@gitlens/utils/date.js';
 import { pad, pluralize } from '@gitlens/utils/string.js';
 import { GlyphChars } from '../../constants.js';
 import type { Container } from '../../container.js';
@@ -10,6 +9,7 @@ import type { GlRepository } from '../../git/models/repository.js';
 import { createDirectiveQuickPickItem, Directive } from '../../quickpicks/items/directive.js';
 import type { FlagsQuickPickItem } from '../../quickpicks/items/flags.js';
 import { createFlagsQuickPickItem } from '../../quickpicks/items/flags.js';
+import { formatLastFetchedLabel } from '../../git/utils/-webview/repository.utils.js';
 import type { ViewsWithRepositoryFolders } from '../../views/viewBase.js';
 import type {
 	AsyncStepResultGenerator,
@@ -202,10 +202,7 @@ export class PullGitCommand extends QuickCommand<State> {
 			const [repo] = state.repos;
 			const [status, lastFetched] = await Promise.all([repo.git.status.getStatus(), repo.getLastFetched()]);
 
-			let lastFetchedOn = '';
-			if (lastFetched !== 0) {
-				lastFetchedOn = `${pad(GlyphChars.Dot, 2, 2)}Last fetched ${fromNow(new Date(lastFetched))}`;
-			}
+			const lastFetchedOn = formatLastFetchedLabel(lastFetched);
 
 			const pullDetails = status?.upstream?.state.behind
 				? ` ${pluralize('commit', status.upstream.state.behind)} into $(repo) ${repo.name}`

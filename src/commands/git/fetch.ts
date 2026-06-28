@@ -1,13 +1,11 @@
 import type { GitBranchReference } from '@gitlens/git/models/reference.js';
 import { getReferenceLabel, isBranchReference } from '@gitlens/git/utils/reference.utils.js';
 import { isStringArray } from '@gitlens/utils/array.js';
-import { fromNow } from '@gitlens/utils/date.js';
-import { pad } from '@gitlens/utils/string.js';
-import { GlyphChars } from '../../constants.js';
 import type { Container } from '../../container.js';
 import type { GlRepository } from '../../git/models/repository.js';
 import type { FlagsQuickPickItem } from '../../quickpicks/items/flags.js';
 import { createFlagsQuickPickItem } from '../../quickpicks/items/flags.js';
+import { formatLastFetchedLabel } from '../../git/utils/-webview/repository.utils.js';
 import type { ViewsWithRepositoryFolders } from '../../views/viewBase.js';
 import type {
 	AsyncStepResultGenerator,
@@ -147,9 +145,7 @@ export class FetchGitCommand extends QuickCommand<State> {
 		let lastFetchedOn = '';
 		if (state.repos.length === 1) {
 			const lastFetched = await state.repos[0].getLastFetched();
-			if (lastFetched !== 0) {
-				lastFetchedOn = `${pad(GlyphChars.Dot, 2, 2)}Last fetched ${fromNow(new Date(lastFetched))}`;
-			}
+			lastFetchedOn = formatLastFetchedLabel(lastFetched);
 		}
 
 		let step: QuickPickStep<FlagsQuickPickItem<Flags>>;
