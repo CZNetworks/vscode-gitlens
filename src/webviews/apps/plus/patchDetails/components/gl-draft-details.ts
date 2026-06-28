@@ -8,6 +8,7 @@ import { when } from 'lit/directives/when.js';
 import type { TextDocumentShowOptions } from 'vscode';
 import { makeHierarchical } from '@gitlens/utils/array.js';
 import { flatCount } from '@gitlens/utils/iterable.js';
+import { encodeHtmlWeak } from '@gitlens/utils/string.js';
 import type {
 	DraftArchiveReason,
 	DraftPatchFileChange,
@@ -182,7 +183,7 @@ export class GlDraftDetails extends GlTreeBase {
 		return html`
 			<div class="message-block">
 				<p class="message-block__text scrollable" data-region="message">
-					<span>${unsafeHTML(description)}</span>
+					<span>${unsafeHTML(encodeHtmlWeak(description))}</span>
 				</p>
 			</div>
 		`;

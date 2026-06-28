@@ -2,6 +2,7 @@ import type { Signal } from '@lit-labs/signals';
 import { SignalWatcher } from '@lit-labs/signals';
 import { html, LitElement, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import { encodeHtmlWeak } from '@gitlens/utils/string.js';
 import './banner/banner.js';
 
 @customElement('gl-error-banner')
@@ -16,7 +17,7 @@ export class GlErrorBanner extends SignalWatcher(LitElement) {
 		return html`<gl-banner
 			display="solid"
 			banner-title="Something went wrong"
-			.body=${msg}
+			.body=${encodeHtmlWeak(msg)}
 			dismissible
 			@gl-banner-dismiss=${() => this.error.set(undefined)}
 		></gl-banner>`;

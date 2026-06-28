@@ -5,6 +5,7 @@ import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { when } from 'lit/directives/when.js';
 import { splitCommitMessage } from '@gitlens/git/utils/commit.utils.js';
 import { debounce } from '@gitlens/utils/debounce.js';
+import { encodeHtmlWeak } from '@gitlens/utils/string.js';
 import { focusableBaseStyles } from '../../../shared/components/styles/lit/a11y.css.js';
 import { boxSizingBase, scrollableBase } from '../../../shared/components/styles/lit/base.css.js';
 
@@ -340,8 +341,8 @@ export class CommitMessage extends LitElement {
 	private renderReadOnly() {
 		const messageContent = this.message ?? '';
 		const { summary, body } = splitCommitMessage(messageContent);
-		const summaryHtml = summary.replace(/\n/g, '<br/>');
-		const bodyHtml = body ? body.replace(/\n/g, '<br/>') : '';
+		const summaryHtml = encodeHtmlWeak(summary).replace(/\n/g, '<br/>');
+		const bodyHtml = body ? encodeHtmlWeak(body).replace(/\n/g, '<br/>') : '';
 
 		return html`
 			<div class="commit-message__field">
