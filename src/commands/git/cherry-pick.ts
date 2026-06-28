@@ -131,7 +131,9 @@ export class CherryPickGitCommand extends QuickCommand<State> {
 					pausedOperation ??= await state.repo
 						.waitForRepoChange(500)
 						.then(() => state.repo.git.pausedOps?.getPausedOperationStatus?.());
-				} catch {}
+				} catch (ex) {
+					Logger.warn(ex, 'CherryPickCommand', 'Failed to get paused operation status');
+				}
 
 				const pausedAt = pausedOperation
 					? getReferenceLabel(pausedOperation?.incoming, { icon: false, label: true, quoted: true })

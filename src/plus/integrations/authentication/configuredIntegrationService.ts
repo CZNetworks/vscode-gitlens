@@ -1,6 +1,7 @@
 import type { Disposable, Event } from 'vscode';
 import { EventEmitter } from 'vscode';
 import { debounce } from '@gitlens/utils/debounce.js';
+import { Logger } from '@gitlens/utils/logger.js';
 import { flatten } from '@gitlens/utils/iterable.js';
 import type { IntegrationIds } from '../../../constants.integrations.js';
 import { GitCloudHostIntegrationId } from '../../../constants.integrations.js';
@@ -361,7 +362,13 @@ export class ConfiguredIntegrationService implements Disposable {
 		} catch (_ex) {
 			try {
 				await this.deleteSecrets(id, sessionId, cloud);
-			} catch {}
+			} catch (innerEx) {
+				Logger.warn(
+					innerEx,
+					'ConfiguredIntegrationService',
+					`Failed to delete corrupted secrets for integration '${id}'`,
+				);
+			}
 		}
 		return storedSession;
 	}

@@ -1,6 +1,7 @@
 import type { MessageItem, Uri } from 'vscode';
 import { window } from 'vscode';
 import { WorktreeDeleteError } from '@gitlens/git/errors.js';
+import { Logger } from '@gitlens/utils/logger.js';
 import type { GitBranchReference } from '@gitlens/git/models/reference.js';
 import { GitWorktree } from '@gitlens/git/models/worktree.js';
 import type { Container } from '../../../container.js';
@@ -187,7 +188,13 @@ export class WorktreeDeleteGitCommand extends QuickCommand<State> {
 							try {
 								hasChanges =
 									worktree != null ? await GitWorktree.hasWorkingChanges(worktree) : undefined;
-							} catch {}
+							} catch (ex) {
+								Logger.warn(
+									ex,
+									'WorktreeDeleteCommand',
+									'Failed to check worktree for working changes',
+								);
+							}
 
 							if ((hasChanges ?? false) && !skipHasChangesPrompt) {
 								const confirm: MessageItem = { title: 'Force Delete' };

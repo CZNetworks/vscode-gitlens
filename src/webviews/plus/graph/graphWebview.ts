@@ -3861,7 +3861,9 @@ export class GraphWebviewProvider implements WebviewProvider<State, State, Graph
 				ctx.webviewInstance = this.host.instanceId;
 				void executeCommand(params.command, ctx);
 				return;
-			} catch {}
+			} catch (ex) {
+				Logger.error(ex, 'GraphWebviewProvider', `Failed to execute command: ${params.command}`);
+			}
 		}
 
 		// Header actions — dispatch directly to action functions with repoPath,
@@ -8375,7 +8377,9 @@ export class GraphWebviewProvider implements WebviewProvider<State, State, Graph
 					// by this rebuild's invalidation.
 					this._firedSidebarEventSeq = this._sidebarEventCounter.current;
 					this.notifySidebarInvalidated();
-				} catch {}
+				} catch (ex) {
+					Logger.error(ex, 'GraphWebviewProvider', 'Failed to load deferred graph rows');
+				}
 			});
 		} else {
 			data = await dataPromise;

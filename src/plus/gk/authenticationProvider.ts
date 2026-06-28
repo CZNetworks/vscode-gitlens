@@ -274,7 +274,9 @@ export class AccountAuthenticationProvider implements AuthenticationProvider, Di
 			} catch (ex) {
 				try {
 					await this.container.storage.deleteSecret(this.secretStorageKey);
-				} catch {}
+				} catch (innerEx) {
+					Logger.warn(innerEx, 'AuthenticationProvider', 'Failed to delete corrupted session secret');
+				}
 
 				throw ex;
 			}

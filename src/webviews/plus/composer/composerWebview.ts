@@ -4,6 +4,7 @@ import { AIConversation } from '@gitlens/ai/models/conversation.js';
 import type { AIModel } from '@gitlens/ai/models/model.js';
 import { rootSha } from '@gitlens/git/models/revision.js';
 import { md5, sha256 } from '@gitlens/utils/crypto.js';
+import { Logger } from '@gitlens/utils/logger.js';
 import { getSettledValue } from '@gitlens/utils/promise.js';
 import { PromiseCache } from '@gitlens/utils/promiseCache.js';
 import type { SwitchAIModelCommandArgs } from '../../../commands/ai.js';
@@ -1729,7 +1730,9 @@ export class ComposerWebviewProvider implements WebviewProvider<State, State, Co
 					try {
 						diffsWithUntracked = await getComposerDiffs(repo);
 						await repo.git.staging?.stageFiles(untrackedPaths);
-					} catch {}
+					} catch (ex) {
+						Logger.error(ex, 'ComposerWebview', 'Failed to stage untracked files before commit');
+					}
 				}
 			}
 
