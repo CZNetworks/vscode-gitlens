@@ -3,13 +3,24 @@ import { RemoteResourceType } from '@gitlens/git/models/remoteResource.js';
 import { millisecondsPerDay } from '@gitlens/git/utils/fetch.utils.js';
 import { formatDate, fromNow } from '@gitlens/utils/date.js';
 import { map } from '@gitlens/utils/iterable.js';
+import { pad } from '@gitlens/utils/string.js';
 import { areUrisEqual } from '@gitlens/utils/uri.js';
+import { GlyphChars } from '../../../constants.js';
 import { getIntegrationIdForRemote } from '../../../plus/integrations/utils/-webview/integration.utils.js';
 import { configuration } from '../../../system/-webview/configuration.js';
 import { UriMap } from '../../../system/-webview/uriMap.js';
 import type { GlRepository } from '../../models/repository.js';
 import type { RepositoryShape } from '../../models/repositoryShape.js';
 import { getRemoteProviderUrl, isRemoteMaybeIntegrationConnected, remoteSupportsIntegration } from './remote.utils.js';
+
+/**
+ * Returns a formatted "Last fetched ..." label with a leading dot separator, suitable for
+ * appending to quick-pick titles. Returns an empty string if `lastFetched` is 0 (never fetched).
+ */
+export function formatLastFetchedLabel(lastFetched: number): string {
+	if (lastFetched === 0) return '';
+	return `${pad(GlyphChars.Dot, 2, 2)}Last fetched ${fromNow(new Date(lastFetched))}`;
+}
 
 export function formatLastFetched(lastFetched: number, short: boolean = true): string {
 	const date = new Date(lastFetched);

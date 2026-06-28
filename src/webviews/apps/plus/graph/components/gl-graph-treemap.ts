@@ -12,13 +12,8 @@ import {
 } from '../../../../plus/graph/protocol.js';
 import type { TimelinePeriod } from '../../../../plus/timeline/protocol.js';
 import { periodToMs } from '../../../../plus/timeline/utils/period.js';
-import type {
-	CommitFrequencyData,
-	TreemapConfig,
-	TreemapData,
-	TreemapMode,
-	TreemapNode,
-} from '../../../../plus/treemap/protocol.js';
+import type { TreemapConfig, TreemapData, TreemapMode, TreemapNode } from '../../../../plus/treemap/protocol.js';
+import { countFiles, lookupCommitCount, toRepoRelativePath } from '../../treemap/utils/treemapNode.js';
 import { ipcContext } from '../../../shared/contexts/ipc.js';
 import type { Disposable } from '../../../shared/events.js';
 import { periodLabels } from '../../timeline/components/header.js';
@@ -87,64 +82,6 @@ const emptyActivityEntries: ReadonlyMap<string, ActivityEntry> = new Map();
 const emptyActivity: ActivitySnapshot = Object.freeze({ entries: emptyActivityEntries, snapshotAt: 0 });
 /** Shared empty sessions array — same rationale as `emptyActivity`. */
 const emptySessions: AgentSessionState[] = [];
-
-/** Convert an absolute or pre-resolved path to a forward-slash, repo-relative path matching the
- *  chart's `TreemapNode.path` convention. Returns `undefined` when the path is not inside
- *  `repoPath` — `fileActivity` may contain edits outside the active repo if the agent's cwd is
- *  elsewhere, and those shouldn't paint on this tree. */
-function toRepoRelative(repoPath: string, filePath: string): string | undefined {
-	const norm = filePath.replace(/\\/g, '/');
-	const rootNorm = repoPath.replace(/\\/g, '/');
-	if (norm === rootNorm) return '';
-	if (norm.startsWith(`${rootNorm}/`)) return norm.slice(rootNorm.length + 1);
-	return undefined;
-}
-
-/** Count files (leaves) at and below `node`. Walks the tree once — cheap enough for toolbar
- *  rendering, no caching needed. */
-function countFiles(node: TreemapNode): number {
-	if (node.type === 'file') return 1;
-
-	const children = node.children;
-	if (children == null || children.length === 0) return 0;
-
-	let count = 0;
-	for (const child of children) {
-		count += countFiles(child);
-	}
-	return count;
-}
-
-/** Resolve the unique-commit count for a scope (root, folder, or file) using the host-aggregated
- *  `folderFrequencies` + `frequencies`. The root scope uses `totalCommits` (== folderFrequencies['']
- *  on the wire, cached separately). Folder scopes look up by their repo-relative path. File scopes
- *  fall back to `frequencies` (per-file counts). Returns 0 when no key matches — happens for
- *  empty folders or files outside the walked window. */
-function lookupCommitCount(scope: TreemapNode, freq: CommitFrequencyData, root: TreemapNode): number {
-	if (scope === root) return freq.totalCommits;
-
-	let rel = scope.path;
-	// Match the host's `rootPrefix` logic — only strip when the prefix is followed by a separator
-	// (or is the full path), so sibling paths like `/repo-bak/x` don't get truncated against
-	// `root.path = '/repo'`. The trailing-separator branch handles containerized roots like `/`
-	// where `${root.path}/` would otherwise become `//` and fail to match child paths.
-	if (rel === root.path) {
-		rel = '';
-	} else {
-		const rootEndsSep = root.path.endsWith('/') || root.path.endsWith('\\');
-		if (rootEndsSep) {
-			if (rel.startsWith(root.path)) {
-				rel = rel.slice(root.path.length);
-			}
-		} else if (rel.startsWith(`${root.path}/`) || rel.startsWith(`${root.path}\\`)) {
-			rel = rel.slice(root.path.length + 1);
-		}
-	}
-	rel = rel.replace(/\\/g, '/');
-
-	const map = scope.type === 'file' ? freq.frequencies : freq.folderFrequencies;
-	return map[rel] ?? 0;
-}
 
 /**
  * Embedded treemap visualization for the Graph webview's Visual History view. Wraps the canvas
@@ -865,7 +802,7 @@ export class GlGraphTreemap extends SignalWatcher(LitElement) {
 			for (const a of activity) {
 				let rel: string | undefined;
 				for (const root of familyRoots) {
-					rel = toRepoRelative(root, a.path);
+					rel = toRepoRelativePath(root, a.path);
 					if (rel != null) break;
 				}
 				if (rel == null) continue;
@@ -1182,7 +1119,7 @@ export class GlGraphTreemap extends SignalWatcher(LitElement) {
 		const rootPath = data?.root?.path;
 		if (rootPath == null) return;
 
-		const relPath = toRepoRelative(rootPath, absPath);
+		const relPath = toRepoRelativePath(rootPath, absPath);
 		if (relPath == null) return;
 
 		this._ipc?.sendCommand(TreemapFileActionCommand, {
@@ -1203,7 +1140,7 @@ export class GlGraphTreemap extends SignalWatcher(LitElement) {
 		const rootPath = data?.root?.path;
 		if (rootPath == null) return undefined;
 
-		const nodeRel = toRepoRelative(rootPath, absPath);
+		const nodeRel = toRepoRelativePath(rootPath, absPath);
 		if (nodeRel == null) return undefined;
 
 		// Same repo-family roots as computeActiveFiles, so a session that touched this file from any
@@ -1220,7 +1157,7 @@ export class GlGraphTreemap extends SignalWatcher(LitElement) {
 
 			for (const a of activity) {
 				for (const root of familyRoots) {
-					if (toRepoRelative(root, a.path) === nodeRel) return session;
+					if (toRepoRelativePath(root, a.path) === nodeRel) return session;
 				}
 			}
 		}

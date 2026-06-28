@@ -1,7 +1,6 @@
 import type { GitBranchReference, GitReference } from '@gitlens/git/models/reference.js';
 import { getReferenceLabel, isBranchReference } from '@gitlens/git/utils/reference.utils.js';
 import { isStringArray } from '@gitlens/utils/array.js';
-import { fromNow } from '@gitlens/utils/date.js';
 import { pad, pluralize } from '@gitlens/utils/string.js';
 import { GlyphChars } from '../../constants.js';
 import type { Container } from '../../container.js';
@@ -9,6 +8,7 @@ import type { GlRepository } from '../../git/models/repository.js';
 import { createDirectiveQuickPickItem, Directive } from '../../quickpicks/items/directive.js';
 import type { FlagsQuickPickItem } from '../../quickpicks/items/flags.js';
 import { createFlagsQuickPickItem } from '../../quickpicks/items/flags.js';
+import { formatLastFetchedLabel } from '../../git/utils/-webview/repository.utils.js';
 import { configuration } from '../../system/-webview/configuration.js';
 import type { ViewsWithRepositoryFolders } from '../../views/viewBase.js';
 import type {
@@ -384,12 +384,8 @@ export class PushGitCommand extends QuickCommand<State> {
 						);
 					}
 				} else {
-					let lastFetchedOn = '';
-
 					const lastFetched = await repo.getLastFetched();
-					if (lastFetched !== 0) {
-						lastFetchedOn = `${pad(GlyphChars.Dot, 2, 2)}Last fetched ${fromNow(new Date(lastFetched))}`;
-					}
+					const lastFetchedOn = formatLastFetchedLabel(lastFetched);
 
 					let pushDetails;
 					if (state.reference != null) {
